@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BURIED IN LIKA — Investigative Digital Book</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), IBM Plex Mono (Case-File Metadata), Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================
+       THEME DESIGN TOKENS (Paper / Dark / Sepia)
+       ========================================= */
+    :root,
+    [data-theme="paper"] {
+      --bg-page: #F8F6F1;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F1EDE4;
+      --bg-chrome: rgba(248, 246, 241, 0.92);
+      --text-primary: #1A1D20;
+      --text-secondary: #4B525A;
+      --text-muted: #6C737C;
+      --border-subtle: #E2DDD2;
+      --border-strong: #C9C2B4;
+      --accent-crimson: #991B1B;
+      --accent-crimson-bright: #B91C1C;
+      --accent-crimson-soft: rgba(185, 28, 28, 0.08);
+      --accent-olive: #4A5546;
+      --accent-olive-soft: rgba(74, 85, 70, 0.1);
+      --shadow-card: 0 1px 3px rgba(26, 29, 32, 0.06), 0 8px 24px rgba(26, 29, 32, 0.04);
+      --prose-size: 1.15rem;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #121417;
+      --bg-surface: #1A1E24;
+      --bg-elevated: #22272F;
+      --bg-chrome: rgba(18, 20, 23, 0.92);
+      --text-primary: #ECEAE4;
+      --text-secondary: #B4B8BE;
+      --text-muted: #848A94;
+      --border-subtle: #2A303A;
+      --border-strong: #3B4350;
+      --accent-crimson: #DC2626;
+      --accent-crimson-bright: #EF4444;
+      --accent-crimson-soft: rgba(239, 68, 68, 0.14);
+      --accent-olive: #8A9A84;
+      --accent-olive-soft: rgba(138, 154, 132, 0.14);
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    [data-theme="sepia"] {
+      --bg-page: #F2E9D8;
+      --bg-surface: #FAF4E8;
+      --bg-elevated: #E8DEC9;
+      --bg-chrome: rgba(242, 233, 216, 0.94);
+      --text-primary: #2B2118;
+      --text-secondary: #58493B;
+      --text-muted: #786756;
+      --border-subtle: #DCD0B8;
+      --border-strong: #C3B396;
+      --accent-crimson: #991B1B;
+      --accent-crimson-bright: #B91C1C;
+      --accent-crimson-soft: rgba(153, 27, 27, 0.09);
+      --accent-olive: #525B44;
+      --accent-olive-soft: rgba(82, 91, 68, 0.1);
+      --shadow-card: 0 1px 3px rgba(43, 33, 24, 0.07), 0 8px 24px rgba(43, 33, 24, 0.05);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Editorial Prose Styling */
+    .editorial-prose {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: var(--prose-size);
+      line-height: 1.78;
+      color: var(--text-primary);
+      transition: font-size 0.2s ease;
+    }
+
+    .editorial-prose p {
+      margin-bottom: 1.5rem;
+    }
+
+    .editorial-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Drop cap for opening paragraph of chapters */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 3.6em;
+      line-height: 0.82;
+      padding-right: 0.14em;
+      padding-top: 0.06em;
+      font-weight: 600;
+      color: var(--accent-crimson);
+    }
+
+    /* Surface & Border Utility Classes */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .elevated-box {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .chrome-bar {
+      background-color: var(--bg-chrome);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: var(--border-subtle);
+    }
+
+    /* Interactive Inline Citation Button */
+    .cite-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72em;
+      vertical-align: baseline;
+      color: var(--accent-crimson);
+      background-color: var(--accent-crimson-soft);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 0.08em 0.38em;
+      margin: 0 0.06em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline;
+      line-height: 1.3;
+      font-weight: 500;
+    }
+
+    .cite-btn:hover,
+    .cite-btn:focus-visible,
+    .cite-btn.active {
+      background-color: var(--accent-crimson);
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    /* Page Transition Animation */
+    .book-page {
+      display: none;
+      animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .book-page.active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Subtle pulse for hazard marker on cover */
+    @keyframes hazardPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.75;
+      }
+      50% {
+        transform: scale(1.7);
+        opacity: 0;
+      }
+    }
+
+    .hazard-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hazardPulse 2.6s ease-out infinite;
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body, html {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      .book-page {
+        display: block !important;
+        page-break-after: always;
+        padding-top: 0 !important;
+      }
+      .book-page:last-of-type {
+        page-break-after: auto;
+      }
+      .surface-card, .elevated-box {
+        box-shadow: none !important;
+        border: 1px solid #CCCCCC !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-800 selection:text-white">
+
+  <!-- =========================================================
+       TOP READER CHROME BAR
+       ========================================================= -->
+  <header class="no-print fixed top-0 left-0 right-0 z-40 chrome-bar border-b transition-colors">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- Left: TOC Toggle & Book Title -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button
+          id="tocToggleBtn"
+          type="button"
+          aria-label="Open Table of Contents"
+          aria-expanded="false"
+          class="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-2 text-sm font-medium"
+          style="color: var(--text-primary);"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h16" />
+          </svg>
+          <span class="hidden sm:inline font-mono text-xs uppercase tracking-wider">Contents</span>
+        </button>
+
+        <div class="h-4 w-px hidden sm:block" style="background-color: var(--border-strong);"></div>
+
+        <button
+          type="button"
+          onclick="goToPage(0)"
+          class="truncate text-left group"
+          title="Return to Cover"
+        >
+          <span class="font-serif font-bold tracking-tight text-sm sm:text-base group-hover:opacity-75 transition-opacity" style="color: var(--text-primary);">
+            BURIED IN LIKA
+          </span>
+          <span id="headerPageLabel" class="hidden md:inline-block ml-2 font-mono text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">
+            • Cover
+          </span>
+        </button>
+      </div>
+
+      <!-- Right: Theme Switcher, Font Size, Print -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- Theme Switcher -->
+        <div class="flex items-center rounded-lg p-0.5 border" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);" role="group" aria-label="Color theme">
+          <button type="button" data-set-theme="paper" class="theme-btn px-2 py-1 rounded-md font-mono text-[11px] transition-all" title="Archival Paper">Paper</button>
+          <button type="button" data-set-theme="sepia" class="theme-btn px-2 py-1 rounded-md font-mono text-[11px] transition-all" title="Sepia">Sepia</button>
+          <button type="button" data-set-theme="dark" class="theme-btn px-2 py-1 rounded-md font-mono text-[11px] transition-all" title="Dark Mode">Dark</button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="flex items-center rounded-lg border overflow-hidden" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);" role="group" aria-label="Font size">
+          <button id="fontDecBtn" type="button" class="px-2 py-1 font-mono text-xs hover:opacity-75 transition-opacity" title="Decrease font size" aria-label="Decrease font size">A-</button>
+          <div class="w-px h-3.5" style="background-color: var(--border-strong);"></div>
+          <button id="fontIncBtn" type="button" class="px-2 py-1 font-mono text-xs hover:opacity-75 transition-opacity" title="Increase font size" aria-label="Increase font size">A+</button>
+        </div>
+
+        <!-- Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="p-2 rounded-lg border hover:opacity-80 transition-opacity flex items-center gap-1.5"
+          style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary);"
+          title="Print Dossier"
+          aria-label="Print Dossier"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span class="hidden lg:inline font-mono text-[11px] uppercase tracking-wider">Print</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       TABLE OF CONTENTS SLIDE-OVER DRAWER
+       ========================================================= -->
+  <div id="tocBackdrop" class="no-print fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200"></div>
+  <aside
+    id="tocDrawer"
+    aria-label="Table of Contents"
+    class="no-print fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] transform -translate-x-full transition-transform duration-300 ease-out flex flex-col border-r"
+    style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+  >
+    <div class="px-5 h-14 flex items-center justify-between border-b" style="border-color: var(--border-subtle);">
+      <span class="font-mono text-xs uppercase tracking-widest font-semibold" style="color: var(--accent-crimson);">Dossier Contents</span>
+      <button id="tocCloseBtn" type="button" aria-label="Close Table of Contents" class="p-1.5 rounded-lg hover:bg-black/5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto p-4 space-y-1.5">
+      <button type="button" onclick="goToPage(0); closeToc();" data-toc-page="0" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Cover</div>
+        <div class="font-serif font-semibold text-base mt-0.5">BURIED IN LIKA</div>
+      </button>
+
+      <button type="button" onclick="goToPage(1); closeToc();" data-toc-page="1" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Page 1 • Prologue</div>
+        <div class="font-serif font-semibold text-base mt-0.5">Under the Cover of Night</div>
+      </button>
+
+      <button type="button" onclick="goToPage(2); closeToc();" data-toc-page="2" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Page 2 • Chapter I</div>
+        <div class="font-serif font-semibold text-base mt-0.5">How the System Failed</div>
+      </button>
+
+      <button type="button" onclick="goToPage(3); closeToc();" data-toc-page="3" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Page 3 • Chapter II</div>
+        <div class="font-serif font-semibold text-base mt-0.5">Ripples Through the Anthroposphere</div>
+      </button>
+
+      <button type="button" onclick="goToPage(4); closeToc();" data-toc-page="4" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Page 4 • Chapter III</div>
+        <div class="font-serif font-semibold text-base mt-0.5">Who Pays the Price?</div>
+      </button>
+
+      <button type="button" onclick="goToPage(5); closeToc();" data-toc-page="5" class="toc-item w-full text-left px-3.5 py-3 rounded-lg transition-colors">
+        <div class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Page 5 • Dossier</div>
+        <div class="font-serif font-semibold text-base mt-0.5">Chronology &amp; Cited Sources</div>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t font-mono text-[11px] leading-relaxed" style="border-color: var(--border-subtle); color: var(--text-muted);">
+      Use <kbd class="px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border-strong);">←</kbd> and <kbd class="px-1.5 py-0.5 rounded border text-[10px]" style="border-color: var(--border-strong);">→</kbd> keys to turn pages. Click any inline citation to inspect its source.
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       CITATION POPOVER (Floating Source Inspector)
+       ========================================================= -->
+  <div
+    id="citationPopover"
+    role="dialog"
+    aria-live="polite"
+    class="no-print fixed z-50 hidden max-w-sm w-[calc(100vw-2rem)] rounded-xl p-4 surface-card transition-all"
+    style="border-left: 3px solid var(--accent-crimson);"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="font-mono text-[10px] uppercase tracking-widest font-semibold" style="color: var(--accent-crimson);">Cited Source</div>
+        <h4 id="popoverTitle" class="font-serif font-bold text-base mt-0.5" style="color: var(--text-primary);"></h4>
+      </div>
+      <button id="popoverCloseBtn" type="button" aria-label="Close source popover" class="p-1 rounded hover:bg-black/5" style="color: var(--text-muted);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p id="popoverDesc" class="text-xs leading-relaxed mt-2" style="color: var(--text-secondary);"></p>
+    <div class="mt-3 pt-2.5 border-t flex items-center justify-between" style="border-color: var(--border-subtle);">
+      <span class="font-mono text-[10px]" style="color: var(--text-muted);">Dossier Reference</span>
+      <button type="button" onclick="hidePopover(); goToPage(5);" class="font-mono text-[11px] font-medium hover:underline" style="color: var(--accent-crimson);">
+        View All Sources →
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN BOOK CONTAINER
+       ========================================================= -->
+  <main id="bookContainer" class="pt-20 pb-28 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- =======================================================
+           COVER PAGE (Page 0)
+           ======================================================= -->
+      <section id="page-0" class="book-page active" data-page-index="0" data-page-label="Cover">
+        <div class="surface-card rounded-2xl overflow-hidden relative">
+          <!-- Top Accent Rule -->
+          <div class="h-1.5 w-full" style="background: linear-gradient(90deg, var(--accent-crimson) 0%, var(--accent-olive) 100%);"></div>
+
+          <div class="p-7 sm:p-12 md:p-14">
+            <!-- Eyebrow -->
+            <div class="flex items-center gap-2.5 mb-6">
+              <span class="inline-block w-2 h-2 rounded-full" style="background-color: var(--accent-crimson);"></span>
+              <span class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold" style="color: var(--accent-crimson);">
+                INVESTIGATIVE DIGITAL BOOK &bull; SPECIAL REPORT
+              </span>
+            </div>
+
+            <!-- Main Title & Subtitle -->
+            <h1 class="font-serif font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight leading-[1.03]" style="color: var(--text-primary);">
+              BURIED IN LIKA
+            </h1>
+            <p class="font-serif italic text-xl sm:text-2xl mt-4 leading-snug max-w-2xl" style="color: var(--text-secondary);">
+              How a quiet Croatian town became Europe’s illegal dumping ground
+            </p>
+
+            <!-- Custom Inline SVG: Topographic Contour & Lika Mountain Silhouette with Crimson Hazard Marker -->
+            <div class="my-8 sm:my-10 rounded-xl overflow-hidden border relative" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+              <svg viewBox="0 0 800 300" class="w-full h-auto block" role="img" aria-label="Topographic contour illustration of the mountainous Lika region in central Croatia with a crimson hazard marker near Gospić">
+                <defs>
+                  <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.02" />
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0.09" />
+                  </linearGradient>
+                  <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4A5546" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#4A5546" stop-opacity="0.08" />
+                  </linearGradient>
+                  <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2B3137" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#2B3137" stop-opacity="0.18" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Subtle Grid Lines -->
+                <g stroke="currentColor" stroke-opacity="0.06" stroke-width="1">
+                  <line x1="0" y1="60" x2="800" y2="60" />
+                  <line x1="0" y1="120" x2="800" y2="120" />
+                  <line x1="0" y1="180" x2="800" y2="180" />
+                  <line x1="0" y1="240" x2="800" y2="240" />
+                  <line x1="160" y1="0" x2="160" y2="300" />
+                  <line x1="320" y1="0" x2="320" y2="300" />
+                  <line x1="480" y1="0" x2="480" y2="300" />
+                  <line x1="640" y1="0" x2="640" y2="300" />
+                </g>
+
+                <!-- Topographic Contour Lines -->
+                <g fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.1">
+                  <path d="M-20,250 Q120,170 260,210 T540,180 T820,230" />
+                  <path d="M-20,225 Q140,135 280,185 T560,150 T820,200" />
+                  <path d="M-20,200 Q150,105 300,160 T580,120 T820,175" />
+                  <path d="M-20,175 Q170,85 320,135 T600,95 T820,145" />
+                  <path d="M60,300 Q220,235 380,255 T720,240" />
+                </g>
+
+                <!-- Distant Velebit / Lika Mountain Ridge -->
+                <path d="M0,300 L0,185 L85,135 L165,155 L255,95 L350,148 L430,112 L525,160 L620,88 L715,142 L800,118 L800,300 Z" fill="url(#mtnBack)" />
+
+                <!-- Foreground Valley & Ridge -->
+                <path d="M0,300 L0,220 L110,188 L215,215 L310,170 L425,210 L510,192 L630,228 L730,182 L800,205 L800,300 Z" fill="url(#mtnFront)" />
+
+                <!-- Subsurface Hazard Cross-Section Line -->
+                <line x1="355" y1="215" x2="485" y2="215" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.7" />
+
+                <!-- Crimson Hazard Marker: Gospić Site -->
+                <g transform="translate(420, 215)">
+                  <circle cx="0" cy="0" r="18" fill="#B91C1C" class="hazard-pulse" />
+                  <circle cx="0" cy="0" r="8" fill="#B91C1C" fill-opacity="0.25" />
+                  <circle cx="0" cy="0" r="4.5" fill="#B91C1C" stroke="#FFFFFF" stroke-width="1.5" />
+                </g>
+
+                <!-- Cartographic Coordinate & Label Callout -->
+                <g font-family="'IBM Plex Mono', monospace" font-size="11">
+                  <line x1="420" y1="205" x2="420" y2="165" stroke="#B91C1C" stroke-width="1.2" />
+                  <rect x="352" y="138" width="136" height="26" rx="4" fill="#991B1B" />
+                  <text x="420" y="155" text-anchor="middle" fill="#FFFFFF" font-weight="600" letter-spacing="0.06em">GOSPIĆ, LIKA</text>
+                </g>
+
+                <!-- Corner Map Telemetry -->
+                <text x="18" y="26" font-family="'IBM Plex Mono', monospace" font-size="10" fill="currentColor" fill-opacity="0.55" letter-spacing="0.08em">
+                  CENTRAL CROATIA // TOPOGRAPHIC DOSSIER
+                </text>
+                <text x="782" y="284" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="currentColor" fill-opacity="0.55" letter-spacing="0.08em">
+                  EST. 30,000–33,000 TONNES BURIED
+                </text>
+              </svg>
+            </div>
+
+            <!-- Metadata Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 py-4 border-y mb-8" style="border-color: var(--border-subtle);">
+              <div class="flex flex-col">
+                <span class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Location</span>
+                <span class="font-mono text-sm font-medium mt-0.5" style="color: var(--text-primary);">Gospić, Croatia</span>
+              </div>
+              <div class="flex flex-col sm:border-l sm:pl-4" style="border-color: var(--border-subtle);">
+                <span class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Scale</span>
+                <span class="font-mono text-sm font-medium mt-0.5" style="color: var(--accent-crimson);">~35,000 Tonnes</span>
+              </div>
+              <div class="flex flex-col sm:border-l sm:pl-4" style="border-color: var(--border-subtle);">
+                <span class="font-mono text-[10px] uppercase tracking-widest" style="color: var(--text-muted);">Timeline</span>
+                <span class="font-mono text-sm font-medium mt-0.5" style="color: var(--text-primary);">2025–2026</span>
+              </div>
+            </div>
+
+            <!-- Prominent CTA -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <button
+                type="button"
+                onclick="goToPage(1)"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-sans font-semibold text-sm sm:text-base text-white shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5"
+                style="background-color: var(--accent-crimson);"
+              >
+                <span>Open Digital Book</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <span class="font-mono text-xs" style="color: var(--text-muted);">
+                5 Chapters &bull; Interactive Citations &amp; Data
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           PAGE 1 — PROLOGUE: UNDER THE COVER OF NIGHT
+           ======================================================= -->
+      <section id="page-1" class="book-page" data-page-index="1" data-page-label="Page 1 • Prologue">
+        <article class="surface-card rounded-2xl p-6 sm:p-11 md:p-14">
+          <header class="mb-8 pb-6 border-b" style="border-color: var(--border-subtle);">
+            <div class="font-mono text-xs uppercase tracking-[0.18em] font-semibold mb-3" style="color: var(--accent-crimson);">
+              Prologue &bull; Under the Cover of Night
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-tight" style="color: var(--text-primary);">
+              How a quiet Croatian town became Europe’s illegal dumping ground
+            </h2>
+          </header>
+
+          <div class="editorial-prose">
+            <p class="drop-cap">
+              In the mountainous Lika region of central Croatia, the town of Gospić has long been known for its clean air, quiet valleys, and traditional farmland. For years, however, something far darker was unfolding on its outskirts. Under the cover of night, lorries rolled in and out of an industrial site near the town, dumping thousands of tonnes of hazardous industrial and medical waste straight into the ground.
+            </p>
+            <p>
+              The scale of the crime came into public view in February 2025, when a joint investigation coordinated by Europol led to the arrest of 13 suspects across Croatia, Italy, and Slovenia <button type="button" class="cite-btn" data-cite="europol2025">(Europol, 2025)</button>. Authorities uncovered an organized criminal network that had illegally dumped roughly 35,000 tonnes of hazardous waste across several Croatian sites—with an estimated 30,000 to 33,000 tonnes buried directly in Gospić <button type="button" class="cite-btn" data-cite="europol2025">(Europol, 2025</button>; <button type="button" class="cite-btn" data-cite="aljazeera2026">Al Jazeera, 2026)</button>. Rather than paying for safe disposal, the group pocketed at least 4 million euros by burying the waste untreated <button type="button" class="cite-btn" data-cite="europol2025">(Europol, 2025)</button>. Even after the arrests, the toxic material remained in the ground, eventually sparking nationwide outrage and a massive protest in Zagreb on September 5, 2026 <button type="button" class="cite-btn" data-cite="aljazeera2026">(Al Jazeera, 2026)</button>.
+            </p>
+          </div>
+
+          <!-- Visual "Case File at a Glance" 4-Metric Grid -->
+          <div class="mt-10 pt-8 border-t" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-mono text-xs uppercase tracking-widest font-semibold" style="color: var(--text-muted);">
+                Case File at a Glance
+              </h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded" style="background-color: var(--accent-crimson-soft); color: var(--accent-crimson);">
+                Key Figures
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--accent-crimson);">
+                  30,000–33,000 t
+                </div>
+                <p class="text-sm mt-1.5 leading-snug" style="color: var(--text-secondary);">
+                  Hazardous waste buried in Gospić (of ~35,000 t total in Croatia)
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--text-primary);">
+                  13 Suspects
+                </div>
+                <p class="text-sm mt-1.5 leading-snug" style="color: var(--text-secondary);">
+                  Arrested across Croatia, Italy &amp; Slovenia (Feb 2025)
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--accent-crimson);">
+                  €4M+
+                </div>
+                <p class="text-sm mt-1.5 leading-snug" style="color: var(--text-secondary);">
+                  Illegally pocketed by skipping safe waste treatment
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--text-primary);">
+                  Sept 5, 2026
+                </div>
+                <p class="text-sm mt-1.5 leading-snug" style="color: var(--text-secondary);">
+                  Nationwide protest in Zagreb
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =======================================================
+           PAGE 2 — CHAPTER I: HOW THE SYSTEM FAILED
+           ======================================================= -->
+      <section id="page-2" class="book-page" data-page-index="2" data-page-label="Page 2 • Chapter I">
+        <article class="surface-card rounded-2xl p-6 sm:p-11 md:p-14">
+          <header class="mb-8 pb-6 border-b" style="border-color: var(--border-subtle);">
+            <div class="font-mono text-xs uppercase tracking-[0.18em] font-semibold mb-3" style="color: var(--accent-crimson);">
+              Chapter I
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-tight" style="color: var(--text-primary);">
+              How the System Failed
+            </h2>
+          </header>
+
+          <div class="editorial-prose">
+            <p class="drop-cap">
+              At its core, the Gospić scandal was driven by profit, regulatory loopholes, and weak oversight. Properly treating hazardous industrial and medical waste is strictly regulated and expensive, creating a lucrative black market for "eco-mafia" networks. Operators collected medical waste from Croatian companies and imported toxic industrial waste from Italy, Slovenia, and Germany, skipping treatment altogether to maximize their illegal earnings <button type="button" class="cite-btn" data-cite="europol2025">(Europol, 2025)</button>.
+            </p>
+            <p>
+              They were able to move this waste across borders by exploiting a major gap in European Union shipping rules. Under the EU’s "green list" (Annex VII), clean plastic headed for recycling can cross borders with minimal paperwork and no prior government inspection, requiring only a basic form signed by the sender and receiver <button type="button" class="cite-btn" data-cite="abba2026">(Abbà &amp; Leković, 2026)</button>. Because bales of clean plastic and contaminated, toxic waste look nearly identical from the outside without laboratory testing, companies such as Tipos Resurs falsely declared hazardous shipments as recyclable plastic to bring them into Croatia undetected <button type="button" class="cite-btn" data-cite="europol2025">(Europol, 2025</button>; <button type="button" class="cite-btn" data-cite="abba2026">Abbà &amp; Leković, 2026)</button>. Compounding this legal blind spot was years of weak local enforcement. Trucks entered and left the Gospić site at night without meaningful intervention, and official action only gained momentum after local residents took turns staying awake to film and photograph the lorries themselves, handing their evidence to the public and national media <button type="button" class="cite-btn" data-cite="neill2026">(Neill, 2026)</button>.
+            </p>
+          </div>
+
+          <!-- Interactive Visual Diagram: Anatomy of the Annex VII Loophole -->
+          <div class="mt-10 pt-8 border-t" style="border-color: var(--border-subtle);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="font-mono text-xs uppercase tracking-widest font-semibold" style="color: var(--accent-crimson);">
+                  Visual Investigation
+                </h3>
+                <p class="font-serif font-bold text-xl mt-0.5" style="color: var(--text-primary);">
+                  Anatomy of the Annex VII Loophole
+                </p>
+              </div>
+              <span class="font-mono text-[11px]" style="color: var(--text-muted);">
+                4-Step Cross-Border Breakdown
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Step 1 -->
+              <div class="elevated-box rounded-xl p-5 relative">
+                <div class="flex items-center gap-3 mb-2.5">
+                  <span class="w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center text-white shrink-0" style="background-color: var(--accent-olive);">01</span>
+                  <h4 class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--text-primary);">Origin</h4>
+                </div>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  Toxic industrial waste from Italy, Slovenia &amp; Germany + Croatian medical waste.
+                </p>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="elevated-box rounded-xl p-5 relative" style="border-left: 3px solid var(--accent-crimson);">
+                <div class="flex items-center gap-3 mb-2.5">
+                  <span class="w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center text-white shrink-0" style="background-color: var(--accent-crimson);">02</span>
+                  <h4 class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--accent-crimson);">Misdeclaration</h4>
+                </div>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  Falsely labeled under EU "Green List" (Annex VII) as clean recyclable plastic (basic form, no prior inspection).
+                </p>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="elevated-box rounded-xl p-5 relative">
+                <div class="flex items-center gap-3 mb-2.5">
+                  <span class="w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center text-white shrink-0" style="background-color: var(--accent-crimson);">03</span>
+                  <h4 class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--text-primary);">Nighttime Dumping</h4>
+                </div>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  Undetected border crossing into Croatia; lorries enter Gospić site at night without local intervention.
+                </p>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="elevated-box rounded-xl p-5 relative" style="border-left: 3px solid var(--accent-olive);">
+                <div class="flex items-center gap-3 mb-2.5">
+                  <span class="w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center text-white shrink-0" style="background-color: var(--accent-olive);">04</span>
+                  <h4 class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--text-primary);">Citizen Exposure</h4>
+                </div>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  Residents stay awake in shifts to film and photograph trucks, delivering proof to national media.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =======================================================
+           PAGE 3 — CHAPTER II: RIPPLES THROUGH THE ANTHROPOSPHERE
+           ======================================================= -->
+      <section id="page-3" class="book-page" data-page-index="3" data-page-label="Page 3 • Chapter II">
+        <article class="surface-card rounded-2xl p-6 sm:p-11 md:p-14">
+          <header class="mb-8 pb-6 border-b" style="border-color: var(--border-subtle);">
+            <div class="font-mono text-xs uppercase tracking-[0.18em] font-semibold mb-3" style="color: var(--accent-crimson);">
+              Chapter II
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-tight" style="color: var(--text-primary);">
+              Ripples Through the Anthroposphere
+            </h2>
+          </header>
+
+          <div class="editorial-prose">
+            <p class="drop-cap">
+              The consequences of the illegal dump quickly spread beyond the soil, disrupting the surrounding anthroposphere—the human-built systems of water, agriculture, property, and governance. In August 2026, testing by the Faculty of Geotechnical Engineering in Zagreb detected PFAS, commonly known as "forever chemicals," in groundwater linked to the site at twice the legal limit <button type="button" class="cite-btn" data-cite="abba2026">(Abbà &amp; Leković, 2026)</button>. Although county officials maintained that the public water supply remained safe, community trust had already collapsed, pushing many households to abandon tap water in favor of bottled water <button type="button" class="cite-btn" data-cite="neill2026">(Neill, 2026)</button>.
+            </p>
+            <p>
+              The local economy took a direct hit as well. Because the dump sat next to homes and farmland, agricultural producers reported that the scandal damaged the reputation of Lika’s food products, while homeowners living along the access road feared their properties had become unsellable <button type="button" class="cite-btn" data-cite="neill2026">(Neill, 2026)</button>. Politically, the crisis snowballed into a national reckoning. Upwards of 40,000 citizens, backed by more than 200 public figures and organizations, marched through Zagreb demanding binding remediation deadlines, independent environmental monitoring, a national map of environmental "blackspots," and a temporary ban on waste imports <button type="button" class="cite-btn" data-cite="balkan2026">(Balkan Green Energy News, 2026</button>; <button type="button" class="cite-btn" data-cite="neill2026">Neill, 2026)</button>. In response, the Croatian government presented a four-stage remediation plan estimated at roughly 40 million euros to treat and remove nearly 33,000 tonnes of waste—effectively shifting the massive financial burden of private corporate crime onto the public <button type="button" class="cite-btn" data-cite="ministry2026">(Ministry of Physical Planning, Construction and State Assets, 2026)</button>.
+            </p>
+          </div>
+
+          <!-- Visual Data Panel -->
+          <div class="mt-10 pt-8 border-t space-y-6" style="border-color: var(--border-subtle);">
+            <!-- Bar Comparison Chart: Private Profit vs. Public Burden -->
+            <div class="elevated-box rounded-xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="font-mono text-xs uppercase tracking-widest font-semibold" style="color: var(--text-muted);">
+                    Financial Asymmetry
+                  </h3>
+                  <p class="font-serif font-bold text-lg sm:text-xl mt-0.5" style="color: var(--text-primary);">
+                    Private Profit vs. Public Burden
+                  </p>
+                </div>
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md" style="background-color: var(--accent-crimson-soft); color: var(--accent-crimson);">
+                  10&times; Cost Shifted to Taxpayers
+                </span>
+              </div>
+
+              <div class="space-y-4">
+                <!-- Bar 1: €4M+ -->
+                <div>
+                  <div class="flex items-baseline justify-between text-sm mb-1.5">
+                    <span class="font-medium" style="color: var(--text-secondary);">Illegal Profit Pocketed</span>
+                    <span class="font-mono font-semibold" style="color: var(--text-primary);">€4M+</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+                    <div class="h-full rounded-full" style="width: 10%; background-color: var(--accent-olive);"></div>
+                  </div>
+                </div>
+
+                <!-- Bar 2: ~€40M -->
+                <div>
+                  <div class="flex items-baseline justify-between text-sm mb-1.5">
+                    <span class="font-medium" style="color: var(--text-secondary);">Public Remediation Plan (4 Stages)</span>
+                    <span class="font-mono font-semibold" style="color: var(--accent-crimson);">~€40M</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+                    <div class="h-full rounded-full" style="width: 100%; background-color: var(--accent-crimson);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hazard Badge + Four Demands -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <!-- PFAS Hazard Badge -->
+              <div class="md:col-span-5 rounded-xl p-5 border flex flex-col justify-between" style="background-color: var(--accent-crimson-soft); border-color: var(--accent-crimson);">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest font-semibold" style="color: var(--accent-crimson);">
+                    Groundwater Contamination
+                  </span>
+                  <div class="font-mono text-3xl font-bold mt-2" style="color: var(--accent-crimson);">
+                    2&times; Legal Limit
+                  </div>
+                  <p class="text-sm mt-2 leading-relaxed" style="color: var(--text-primary);">
+                    PFAS ("forever chemicals") detected in groundwater linked to the site.
+                  </p>
+                </div>
+                <div class="font-mono text-[11px] mt-4 pt-3 border-t" style="border-color: rgba(185, 28, 28, 0.25); color: var(--text-secondary);">
+                  Aug 2026 &bull; Faculty of Geotechnical Engineering, Zagreb
+                </div>
+              </div>
+
+              <!-- Four Demands of the Zagreb March -->
+              <div class="md:col-span-7 elevated-box rounded-xl p-5">
+                <div class="font-mono text-[10px] uppercase tracking-widest font-semibold" style="color: var(--text-muted);">
+                  Zagreb March &bull; 40,000+ Citizens, 200+ Public Figures &amp; Organizations
+                </div>
+                <h4 class="font-serif font-bold text-lg mt-1 mb-3" style="color: var(--text-primary);">
+                  Four Demands of the Zagreb March
+                </h4>
+                <ol class="space-y-2 text-sm" style="color: var(--text-secondary);">
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono text-xs font-bold mt-0.5" style="color: var(--accent-crimson);">01</span>
+                    <span>Binding remediation deadlines</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono text-xs font-bold mt-0.5" style="color: var(--accent-crimson);">02</span>
+                    <span>Independent environmental monitoring</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono text-xs font-bold mt-0.5" style="color: var(--accent-crimson);">03</span>
+                    <span>A national map of environmental "blackspots"</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono text-xs font-bold mt-0.5" style="color: var(--accent-crimson);">04</span>
+                    <span>A temporary ban on waste imports</span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =======================================================
+           PAGE 4 — CHAPTER III: WHO PAYS THE PRICE?
+           ======================================================= -->
+      <section id="page-4" class="book-page" data-page-index="4" data-page-label="Page 4 • Chapter III">
+        <article class="surface-card rounded-2xl p-6 sm:p-11 md:p-14">
+          <header class="mb-8 pb-6 border-b" style="border-color: var(--border-subtle);">
+            <div class="font-mono text-xs uppercase tracking-[0.18em] font-semibold mb-3" style="color: var(--accent-crimson);">
+              Chapter III
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-tight" style="color: var(--text-primary);">
+              Who Pays the Price?
+            </h2>
+          </header>
+
+          <div class="editorial-prose">
+            <p class="drop-cap">
+              Like most environmental scandals, the Gospić crisis did not affect everyone equally; its heaviest toll fell on vulnerable subpopulations with the least power to escape or absorb the damage. Low-income rural households living closest to the site were forced to take on the ongoing expense of buying bottled water while watching the value of their homes drop, leaving them financially trapped near a hazardous dump they could not afford to leave <button type="button" class="cite-btn" data-cite="neill2026">(Neill, 2026)</button>. Small-scale farmers and agricultural workers, whose livelihoods depend directly on clean soil, local groundwater, and Lika’s reputation for unspoiled produce, faced sudden economic insecurity through no fault of their own <button type="button" class="cite-btn" data-cite="neill2026">(Neill, 2026)</button>.
+            </p>
+            <p>
+              Health risks also fall disproportionately on children, pregnant women, the elderly, and medically vulnerable residents living nearby, as PFAS do not easily break down in the environment or the human body and pose heightened long-term risks upon prolonged exposure <button type="button" class="cite-btn" data-cite="abba2026">(Abbà &amp; Leković, 2026)</button>. Beyond economic and physical vulnerability, the scandal exposed the political marginalization of small-town communities. Far from the capital, Gospić residents felt overlooked by national decision-makers until they organized their own nighttime surveillance and brought their fight to the streets of Zagreb—where local resident Željka Šikić stood before parliament and declared that their town had been "handed over to eco-mafia" <button type="button" class="cite-btn" data-cite="aljazeera2026">(Al Jazeera, 2026</button>; <button type="button" class="cite-btn" data-cite="neill2026">Neill, 2026)</button>.
+            </p>
+          </div>
+
+          <!-- Editorial Pull Quote -->
+          <blockquote class="my-9 pl-6 py-2 border-l-4" style="border-color: var(--accent-crimson);">
+            <p class="font-serif italic text-2xl sm:text-3xl leading-snug" style="color: var(--text-primary);">
+              “...handed over to eco-mafia.”
+            </p>
+            <footer class="font-mono text-xs mt-3 leading-relaxed" style="color: var(--text-muted);">
+              &mdash; Željka Šikić, Gospić resident, speaking before parliament in Zagreb
+              <button type="button" class="cite-btn" data-cite="aljazeera2026">(Al Jazeera, 2026</button>; <button type="button" class="cite-btn" data-cite="neill2026">Neill, 2026)</button>
+            </footer>
+          </blockquote>
+
+          <!-- Closing Reflection -->
+          <div class="editorial-prose">
+            <p class="font-medium" style="color: var(--text-primary);">
+              For Gospić—and for Europe as a whole—the scandal stands as a stark warning: when weak oversight meets cross-border profit, it is ordinary citizens who are left to fight for the basic right to a safe home.
+            </p>
+          </div>
+
+          <!-- Impact Matrix (4 Clean Cards) -->
+          <div class="mt-10 pt-8 border-t" style="border-color: var(--border-subtle);">
+            <h3 class="font-mono text-xs uppercase tracking-widest font-semibold mb-4" style="color: var(--text-muted);">
+              Disproportionate Impact Matrix
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-[10px] uppercase tracking-widest font-semibold mb-1.5" style="color: var(--accent-crimson);">Economic Trap</div>
+                <h4 class="font-serif font-bold text-lg" style="color: var(--text-primary);">Low-Income Rural Households</h4>
+                <p class="text-sm mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                  Forced to pay for bottled water while falling property values leave them unable to afford relocation.
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-[10px] uppercase tracking-widest font-semibold mb-1.5" style="color: var(--accent-olive);">Livelihood Risk</div>
+                <h4 class="font-serif font-bold text-lg" style="color: var(--text-primary);">Small-Scale Farmers</h4>
+                <p class="text-sm mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                  Dependent on clean soil, groundwater, and Lika’s reputation for unspoiled agricultural produce.
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-[10px] uppercase tracking-widest font-semibold mb-1.5" style="color: var(--accent-crimson);">Long-Term Exposure</div>
+                <h4 class="font-serif font-bold text-lg" style="color: var(--text-primary);">Children, Pregnant Women &amp; Elderly</h4>
+                <p class="text-sm mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                  Heightened vulnerability to persistent PFAS ("forever chemicals") that accumulate over time.
+                </p>
+              </div>
+
+              <div class="elevated-box rounded-xl p-5">
+                <div class="font-mono text-[10px] uppercase tracking-widest font-semibold mb-1.5" style="color: var(--accent-olive);">Civic Oversight Gap</div>
+                <h4 class="font-serif font-bold text-lg" style="color: var(--text-primary);">Politically Marginalized Communities</h4>
+                <p class="text-sm mt-1.5 leading-relaxed" style="color: var(--text-secondary);">
+                  Small-town residents overlooked by national decision-makers until they organized surveillance and marched in Zagreb.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- =======================================================
+           PAGE 5 — DOSSIER CHRONOLOGY & SOURCES
+           ======================================================= -->
+      <section id="page-5" class="book-page" data-page-index="5" data-page-label="Page 5 • Chronology & Sources">
+        <article class="surface-card rounded-2xl p-6 sm:p-11 md:p-14">
+          <header class="mb-8 pb-6 border-b" style="border-color: var(--border-subtle);">
+            <div class="font-mono text-xs uppercase tracking-[0.18em] font-semibold mb-3" style="color: var(--accent-crimson);">
+              Dossier Appendix
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl leading-tight" style="color: var(--text-primary);">
+              Chronology &amp; Cited Sources
+            </h2>
+          </header>
+
+          <!-- Vertical Timeline -->
+          <div class="mb-12">
+            <h3 class="font-mono text-xs uppercase tracking-widest font-semibold mb-6" style="color: var(--text-muted);">
+              Reported Timeline of Events
+            </h3>
+
+            <ol class="relative border-l-2 ml-2.5 space-y-7" style="border-color: var(--border-strong);">
+              <li class="pl-6 relative">
+                <span class="w-3 h-3 rounded-full absolute -left-[7px] top-1.5 ring-4" style="background-color: var(--accent-olive); --tw-ring-color: var(--bg-surface);"></span>
+                <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--accent-olive);">Years Prior to 2025</div>
+                <p class="text-sm sm:text-base mt-1 leading-relaxed" style="color: var(--text-primary);">
+                  Lorries dump hazardous industrial and medical waste at night near Gospić; residents take turns staying awake to film and photograph trucks.
+                </p>
+              </li>
+
+              <li class="pl-6 relative">
+                <span class="w-3 h-3 rounded-full absolute -left-[7px] top-1.5 ring-4" style="background-color: var(--accent-crimson); --tw-ring-color: var(--bg-surface);"></span>
+                <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--accent-crimson);">February 2025</div>
+                <p class="text-sm sm:text-base mt-1 leading-relaxed" style="color: var(--text-primary);">
+                  Joint Europol-coordinated investigation arrests 13 suspects across Croatia, Italy, and Slovenia; ~35,000 tonnes of illegal waste uncovered.
+                </p>
+              </li>
+
+              <li class="pl-6 relative">
+                <span class="w-3 h-3 rounded-full absolute -left-[7px] top-1.5 ring-4" style="background-color: var(--accent-crimson); --tw-ring-color: var(--bg-surface);"></span>
+                <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--accent-crimson);">August 2026</div>
+                <p class="text-sm sm:text-base mt-1 leading-relaxed" style="color: var(--text-primary);">
+                  Faculty of Geotechnical Engineering in Zagreb detects PFAS in groundwater linked to the site at twice the legal limit.
+                </p>
+              </li>
+
+              <li class="pl-6 relative">
+                <span class="w-3 h-3 rounded-full absolute -left-[7px] top-1.5 ring-4" style="background-color: var(--text-primary); --tw-ring-color: var(--bg-surface);"></span>
+                <div class="font-mono text-xs uppercase tracking-wider font-semibold" style="color: var(--text-primary);">September 5, 2026</div>
+                <p class="text-sm sm:text-base mt-1 leading-relaxed" style="color: var(--text-primary);">
+                  Upwards of 40,000 citizens march in Zagreb; Croatian government presents a ~€40 million four-stage remediation plan.
+                </p>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Complete Source Index -->
+          <div class="pt-8 border-t" style="border-color: var(--border-subtle);">
+            <h3 class="font-mono text-xs uppercase tracking-widest font-semibold mb-5" style="color: var(--text-muted);">
+              Source Index (6 Cited References)
+            </h3>
+
+            <ul class="space-y-3">
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Abbà &amp; Leković (2026)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">EU Annex VII loophole, Tipos Resurs &amp; PFAS groundwater testing</span>
+              </li>
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Al Jazeera (2026)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">Gospić waste volume, Zagreb protest &amp; Željka Šikić testimony</span>
+              </li>
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Balkan Green Energy News (2026)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">Zagreb march attendance &amp; civic coalition demands</span>
+              </li>
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Europol (2025)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">Feb 2025 arrests, ~35,000 tonnes total &amp; €4M+ illegal profits</span>
+              </li>
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Ministry of Physical Planning, Construction and State Assets (2026)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">Four-stage ~€40M remediation plan for ~33,000 tonnes</span>
+              </li>
+              <li class="elevated-box rounded-xl p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <span class="font-serif font-bold text-base" style="color: var(--text-primary);">Neill (2026)</span>
+                <span class="font-mono text-xs" style="color: var(--text-muted);">Resident surveillance, local economic/water impacts &amp; protests</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Return to Cover CTA -->
+          <div class="mt-10 pt-6 border-t flex justify-center" style="border-color: var(--border-subtle);">
+            <button
+              type="button"
+              onclick="goToPage(0)"
+              class="px-6 py-3 rounded-xl font-mono text-xs uppercase tracking-widest font-semibold border hover:opacity-80 transition-opacity"
+              style="border-color: var(--border-strong); background-color: var(--bg-elevated); color: var(--text-primary);"
+            >
+              &larr; Return to Cover
+            </button>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       BOTTOM READER NAVIGATION & PROGRESS BAR
+       ========================================================= -->
+  <footer class="no-print fixed bottom-0 left-0 right-0 z-30 chrome-bar border-t">
+    <!-- Progress Line -->
+    <div class="w-full h-0.5" style="background-color: var(--border-subtle);">
+      <div id="readingProgressBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent-crimson);"></div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Previous Button -->
+      <button
+        id="prevPageBtn"
+        type="button"
+        onclick="prevPage()"
+        class="px-3.5 py-2 rounded-lg font-mono text-xs font-medium border transition-all flex items-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed"
+        style="border-color: var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary);"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span class="hidden sm:inline">Previous</span>
+      </button>
+
+      <!-- Page Indicators (Cover through 5) -->
+      <div class="flex items-center gap-1 sm:gap-1.5" role="tablist" aria-label="Book pages">
+        <button type="button" onclick="goToPage(0)" data-dot-page="0" class="page-dot px-2 py-1 rounded-md font-mono text-[11px] transition-all">Cover</button>
+        <button type="button" onclick="goToPage(1)" data-dot-page="1" class="page-dot w-7 h-7 rounded-md font-mono text-xs transition-all">1</button>
+        <button type="button" onclick="goToPage(2)" data-dot-page="2" class="page-dot w-7 h-7 rounded-md font-mono text-xs transition-all">2</button>
+        <button type="button" onclick="goToPage(3)" data-dot-page="3" class="page-dot w-7 h-7 rounded-md font-mono text-xs transition-all">3</button>
+        <button type="button" onclick="goToPage(4)" data-dot-page="4" class="page-dot w-7 h-7 rounded-md font-mono text-xs transition-all">4</button>
+        <button type="button" onclick="goToPage(5)" data-dot-page="5" class="page-dot w-7 h-7 rounded-md font-mono text-xs transition-all">5</button>
+      </div>
+
+      <!-- Next Button -->
+      <button
+        id="nextPageBtn"
+        type="button"
+        onclick="nextPage()"
+        class="px-3.5 py-2 rounded-lg font-mono text-xs font-medium border transition-all flex items-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed"
+        style="border-color: var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary);"
+      >
+        <span class="hidden sm:inline">Next</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERACTIVE BOOK READER SCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      const TOTAL_PAGES = 6; // Cover (0) through Page 5 (5)
+      let currentPage = 0;
+      let proseSizeRem = 1.15;
+
+      // Citation Source Metadata (strictly reflecting cited sources in the dossier)
+      const CITATIONS = {
+        europol2025: {
+          title: 'Europol (2025)',
+          desc: 'Cited regarding the February 2025 joint investigation arresting 13 suspects across Croatia, Italy, and Slovenia, the ~35,000 tonnes of illegally dumped hazardous waste, at least €4 million in illegal earnings, cross-border imports from Italy, Slovenia, and Germany, and false declarations by companies such as Tipos Resurs.'
+        },
+        aljazeera2026: {
+          title: 'Al Jazeera (2026)',
+          desc: 'Cited regarding the estimated 30,000 to 33,000 tonnes buried directly in Gospić, the September 5, 2026 nationwide protest in Zagreb, and Gospić resident Željka Šikić’s statement before parliament that their town had been "handed over to eco-mafia."'
+        },
+        abba2026: {
+          title: 'Abbà & Leković (2026)',
+          desc: 'Cited regarding the EU "green list" (Annex VII) shipping loophole, misdeclared hazardous shipments by companies such as Tipos Resurs, August 2026 testing by the Faculty of Geotechnical Engineering in Zagreb detecting PFAS at twice the legal limit, and long-term PFAS health risks.'
+        },
+        neill2026: {
+          title: 'Neill (2026)',
+          desc: 'Cited regarding nighttime resident surveillance filming lorries, households switching to bottled water, reputational damage to Lika’s food products, falling property values, the Zagreb march demands, and vulnerable rural households and small-scale farmers.'
+        },
+        balkan2026: {
+          title: 'Balkan Green Energy News (2026)',
+          desc: 'Cited regarding upwards of 40,000 citizens, backed by more than 200 public figures and organizations, marching through Zagreb with four core environmental demands.'
+        },
+        ministry2026: {
+          title: 'Ministry of Physical Planning, Construction and State Assets (2026)',
+          desc: 'Cited regarding the Croatian government’s four-stage remediation plan estimated at roughly 40 million euros to treat and remove nearly 33,000 tonnes of waste.'
+        }
+      };
+
+      // DOM References
+      const pages = Array.from(document.querySelectorAll('.book-page'));
+      const pageDots = Array.from(document.querySelectorAll('.page-dot'));
+      const tocItems = Array.from(document.querySelectorAll('.toc-item'));
+      const headerPageLabel = document.getElementById('headerPageLabel');
+      const progressBar = document.getElementById('readingProgressBar');
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+
+      const tocDrawer = document.getElementById('tocDrawer');
+      const tocBackdrop = document.getElementById('tocBackdrop');
+      const tocToggleBtn = document.getElementById('tocToggleBtn');
+      const tocCloseBtn = document.getElementById('tocCloseBtn');
+
+      const popover = document.getElementById('citationPopover');
+      const popoverTitle = document.getElementById('popoverTitle');
+      const popoverDesc = document.getElementById('popoverDesc');
+      const popoverCloseBtn = document.getElementById('popoverCloseBtn');
+      let activeCiteBtn = null;
+
+      // =========================================
+      // PAGE NAVIGATION
+      // =========================================
+      window.goToPage = function (index) {
+        if (index < 0 || index >= TOTAL_PAGES) return;
+        hidePopover();
+        currentPage = index;
+
+        pages.forEach((el, i) => {
+          el.classList.toggle('active', i === currentPage);
+        });
+
+        // Update header label
+        const activeEl = pages[currentPage];
+        if (headerPageLabel && activeEl) {
+          headerPageLabel.textContent = '• ' + activeEl.dataset.pageLabel;
+        }
+
+        // Update progress bar
+        const progressPct = (currentPage / (TOTAL_PAGES - 1)) * 100;
+        progressBar.style.width = progressPct + '%';
+
+        // Update prev/next buttons
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === TOTAL_PAGES - 1;
+
+        // Update bottom page indicators
+        pageDots.forEach((dot) => {
+          const dotIdx = Number(dot.dataset.dotPage);
+          if (dotIdx === currentPage) {
+            dot.style.backgroundColor = 'var(--accent-crimson)';
+            dot.style.color = '#FFFFFF';
+            dot.style.fontWeight = '600';
+          } else {
+            dot.style.backgroundColor = 'transparent';
+            dot.style.color = 'var(--text-muted)';
+            dot.style.fontWeight = '400';
+          }
+        });
+
+        // Update TOC active state
+        tocItems.forEach((item) => {
+          const itemIdx = Number(item.dataset.tocPage);
+          if (itemIdx === currentPage) {
+            item.style.backgroundColor = 'var(--accent-crimson-soft)';
+            item.style.borderLeft = '3px solid var(--accent-crimson)';
+          } else {
+            item.style.backgroundColor = 'transparent';
+            item.style.borderLeft = '3px solid transparent';
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.nextPage = function () {
+        if (currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
+      };
+
+      window.prevPage = function () {
+        if (currentPage > 0) goToPage(currentPage - 1);
+      };
+
+      // Keyboard Navigation (Left / Right arrows, Escape)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeToc();
+          hidePopover();
+        } else if (e.key === 'ArrowRight') {
+          nextPage();
+        } else if (e.key === 'ArrowLeft') {
+          prevPage();
+        }
+      });
+
+      // Touch Swipe Navigation for Mobile
+      let touchStartX = 0;
+      let touchStartY = 0;
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0) nextPage();
+          else prevPage();
+        }
+      }, { passive: true });
+
+      // =========================================
+      // TABLE OF CONTENTS DRAWER
+      // =========================================
+      function openToc() {
+        tocBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          tocBackdrop.classList.remove('opacity-0');
+          tocDrawer.classList.remove('-translate-x-full');
+        });
+        tocToggleBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      window.closeToc = function () {
+        tocBackdrop.classList.add('opacity-0');
+        tocDrawer.classList.add('-translate-x-full');
+        tocToggleBtn.setAttribute('aria-expanded', 'false');
+        setTimeout(() => {
+          tocBackdrop.classList.add('hidden');
+        }, 220);
+      };
+
+      tocToggleBtn.addEventListener('click', openToc);
+      tocCloseBtn.addEventListener('click', closeToc);
+      tocBackdrop.addEventListener('click', closeToc);
+
+      // =========================================
+      // THEME SWITCHER
+      // =========================================
+      const themeBtns = Array.from(document.querySelectorAll('[data-set-theme]'));
+
+      function applyTheme(themeName) {
+        document.documentElement.setAttribute('data-theme', themeName);
+        themeBtns.forEach((btn) => {
+          const isSelected = btn.dataset.setTheme === themeName;
+          btn.style.backgroundColor = isSelected ? 'var(--bg-surface)' : 'transparent';
+          btn.style.color = isSelected ? 'var(--text-primary)' : 'var(--text-muted)';
+          btn.style.fontWeight = isSelected ? '600' : '400';
+          btn.style.boxShadow = isSelected ? '0 1px 2px rgba(0,0,0,0.08)' : 'none';
+        });
+      }
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+      });
+
+      // =========================================
+      // FONT SIZE CONTROLS
+      // =========================================
+      document.getElementById('fontIncBtn').addEventListener('click', () => {
+        proseSizeRem = Math.min(1.45, +(proseSizeRem + 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--prose-size', proseSizeRem + 'rem');
+      });
+
+      document.getElementById('fontDecBtn').addEventListener('click', () => {
+        proseSizeRem = Math.max(0.95, +(proseSizeRem - 0.08).toFixed(2));
+        document.documentElement.style.setProperty('--prose-size', proseSizeRem + 'rem');
+      });
+
+      // =========================================
+      // INTERACTIVE INLINE CITATIONS
+      // =========================================
+      window.hidePopover = function () {
+        popover.classList.add('hidden');
+        if (activeCiteBtn) {
+          activeCiteBtn.classList.remove('active');
+          activeCiteBtn = null;
+        }
+      };
+
+      function showPopover(btn) {
+        const key = btn.dataset.cite;
+        const data = CITATIONS[key];
+        if (!data) return;
+
+        if (activeCiteBtn === btn && !popover.classList.contains('hidden')) {
+          hidePopover();
+          return;
+        }
+
+        if (activeCiteBtn) activeCiteBtn.classList.remove('active');
+        activeCiteBtn = btn;
+        activeCiteBtn.classList.add('active');
+
+        popoverTitle.textContent = data.title;
+        popoverDesc.textContent = data.desc;
+        popover.classList.remove('hidden');
+
+        // Position near clicked citation while keeping inside viewport
+        const rect = btn.getBoundingClientRect();
+        const popRect = popover.getBoundingClientRect();
+        const margin = 12;
+
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - 72) {
+          top = Math.max(64, rect.top - popRect.height - 8);
+        }
+
+        let left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+
+        popover.style.top = top + 'px';
+        popover.style.left = left + 'px';
+      }
+
+      document.querySelectorAll('.cite-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showPopover(btn);
+        });
+      });
+
+      popoverCloseBtn.addEventListener('click', hidePopover);
+      document.addEventListener('click', (e) => {
+        if (!popover.contains(e.target) && !e.target.classList.contains('cite-btn')) {
+          hidePopover();
+        }
+      });
+
+      // =========================================
+      // INITIALIZE READER
+      // =========================================
+      applyTheme('paper');
+      goToPage(0);
+    })();
+  </script>
+</body>
+</html>
